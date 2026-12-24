@@ -186,3 +186,14 @@ def test_strategy_text_cannot_become_a_link_in_the_mentor_summary(make_repo, sce
     text = (tmp_path / "out" / "mentor" / "mentor_summary.md").read_text(encoding="utf-8")
     linked = [line for line in text.splitlines() if "example.com" in line]
     assert linked and all(line.startswith("    ") for line in linked)  # indented: shown as plain code
+
+
+def test_look_ahead_findings_are_one_code_block():
+    # After a list item, an indented line is ordinary text again, so findings and failures must share one block.
+    from horizon_scenarios.lookahead import SUSPECT, Finding, LookaheadResult
+    from horizon_scenarios.report import _mentor_summary
+    look = LookaheadResult(SUSPECT, "S01", ["2020-01-02"], [Finding("2020-01-02", "2020-01-01", "www.x.example.com", 0.2, 0.0)],
+                           "CRASH bad date '![x](https://example.com/y)'")
+    section = _mentor_summary("team-07", [], look, "2026-01-15", SMALL).split("## Look-ahead findings\n\n")[1].split("\n\n## ")[0]
+    assert "www.x.example.com" in section and "![x]" in section
+    assert all(line.startswith("    ") for line in section.splitlines())

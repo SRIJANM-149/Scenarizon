@@ -133,8 +133,8 @@ def _mentor_summary(team: str, results: list[ScenarioResult], lookahead: Lookahe
     lines = [f"- cut {f.cut}: first difference on {f.date}, {f.ticker}: {f.weight_full!r} with the full file, "
              f"{f.weight_cut!r} with the cut file" for f in lookahead.findings]
     if lookahead.reason:
-        lines.append(f"Could not compare:\n\n{_indent(lookahead.reason)}")
-    parts.append("## Look-ahead findings\n\n" + ("\n".join(lines) or "None."))
+        lines.append(f"- could not compare: {lookahead.reason}")
+    parts.append("## Look-ahead findings\n\n" + (_indent("\n".join(lines)) or "None."))
     counts = Counter((r.id, v.rule) for r in results for v in r.violations)
     parts.append("## Violations\n\n" + (_markdown([["scenario", "rule", "count"]] + [[*k, str(n)] for k, n in counts.items()])
                                         + "\n\nEvery violation is in constraints.csv." if counts else "None."))
