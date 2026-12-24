@@ -1,0 +1,21 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.11", "3.12"]
+        package: [horizon-scenarios, horizon-mentor, horizon-student]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python sync.py --check
+      - run: pip install -e "./${{ matrix.package }}[dev]"
+      # Docker tests run on ubuntu-latest and skip themselves on windows-latest.
+      - run: pytest -q -rs
+        working-directory: ${{ matrix.package }}

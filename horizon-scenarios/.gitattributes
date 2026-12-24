@@ -1,0 +1,2 @@
+# Hashes and byte comparisons depend on LF endings.
+*.csv -text

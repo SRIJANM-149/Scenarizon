@@ -1,0 +1,3 @@
+# Hashes and byte comparisons depend on LF endings.
+* text=auto eol=lf
+*.csv -text

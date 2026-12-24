@@ -1,0 +1,3 @@
+team: team-cpp
+build: docker build -t {image} .
+strategy: /usr/local/bin/strategy --data {prices} --out {weights}

@@ -1,0 +1,3 @@
+team: team-r
+build: docker build -t {image} .
+strategy: Rscript strategy.R --data {prices} --out {weights}

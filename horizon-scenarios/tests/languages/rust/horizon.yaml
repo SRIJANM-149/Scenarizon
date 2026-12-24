@@ -1,0 +1,3 @@
+team: team-rust
+build: docker build -t {image} .
+strategy: /usr/local/bin/strategy --data {prices} --out {weights}

@@ -1,0 +1,5 @@
+# Private or rebuildable: never commit
+/generator_seed.txt
+/scenarios/
+/results/
+/data/
