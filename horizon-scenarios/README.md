@@ -205,4 +205,5 @@ Chosen here because the brief was silent:
 13. The smoke strategies run on new scenarios are built in: hold cash, and hold all 30 stocks equally, monthly.
 14. Team files show 4 decimals (`report_decimals`). Docker builds stop after 1800 s (`build_timeout_s`).
 15. A weights.csv above 50 MB (`max_weights_mb`) is a `CRASH`.
-16. Tickers may not start with `=`, `+`, `-` or `@`, because spreadsheets run such cells as formulas.
+16. Tickers may hold only letters, digits, `&`, `.`, `_` and `-`, and start with a letter or digit. Anything else could
+    become a formula or a link in the reports.

@@ -116,6 +116,7 @@ the rest. `sharpe_gt_0` is the number of those scenarios with a Sharpe ratio abo
 
 
 def _indent(text: str) -> str:
+    """Show text as a code block. Needed for all text a strategy can influence: a link could leak hidden data."""
     return "\n".join("    " + line for line in text.splitlines())
 
 
@@ -132,14 +133,14 @@ def _mentor_summary(team: str, results: list[ScenarioResult], lookahead: Lookahe
     lines = [f"- cut {f.cut}: first difference on {f.date}, {f.ticker}: {f.weight_full!r} with the full file, "
              f"{f.weight_cut!r} with the cut file" for f in lookahead.findings]
     if lookahead.reason:
-        lines.append(f"- could not compare: {lookahead.reason}")
+        lines.append(f"Could not compare:\n\n{_indent(lookahead.reason)}")
     parts.append("## Look-ahead findings\n\n" + ("\n".join(lines) or "None."))
     counts = Counter((r.id, v.rule) for r in results for v in r.violations)
     parts.append("## Violations\n\n" + (_markdown([["scenario", "rule", "count"]] + [[*k, str(n)] for k, n in counts.items()])
                                         + "\n\nEvery violation is in constraints.csv." if counts else "None."))
     failed = [r for r in results if r.execution.error]
     parts.append("## Crashes and timeouts\n\n" + ("\n\n".join(
-        f"{r.id}: {r.execution.error}\n\n{_indent(r.execution.stderr_tail)}".rstrip() for r in failed) or "None."))
+        f"{r.id}:\n\n{_indent(r.execution.error)}\n\n{_indent(r.execution.stderr_tail)}".rstrip() for r in failed) or "None."))
     parts.append(f"""## Survivorship bias
 
 Stocks are drawn from the NIFTY 500 list downloaded on {universe_date}. Companies that left the index or were delisted

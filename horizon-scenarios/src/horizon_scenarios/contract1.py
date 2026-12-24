@@ -63,8 +63,8 @@ def read_rows(path, header: list[str]):
 def _check_key(name: str, n: int, date: str, ticker: str, seen: set) -> None:
     if not _is_iso_date(date):
         raise Contract1Error(f"{name} row {n}: bad date {date!r}")
-    # A spreadsheet would run a cell that starts with = + - or @ as a formula.
-    if not ticker or ticker != ticker.strip() or ticker[0] in "=+-@":
+    # Team output ends up in spreadsheets and Markdown, so nothing that could be a formula or a link is allowed.
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9&._-]*", ticker):
         raise Contract1Error(f"{name} row {n}: bad ticker {ticker!r}")
     if (date, ticker) in seen:
         raise Contract1Error(f"{name} row {n}: duplicate {ticker} on {date}")
